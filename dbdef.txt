@@ -1,0 +1,19 @@
+entity tables
+
+create table Dimension (DimensionID int PRIMARY KEY, Name varchar(255));
+create table Bedrocklayer (LayerID int PRIMARY KEY, YLevel int, FacingUp bool);
+create table Biome (BiomeID int PRIMARY KEY, Name varchar(255), Description varchar);
+create table Structure (StructureID int PRIMARY KEY, Name varchar(255), Description varchar);
+create table Block (BlockID int PRIMARY KEY, Name varchar(255));
+create table Entity (MobID int PRIMARY KEY, Name varchar(255), HitboxSize int, HealthBar);
+create table PassiveMob (MobID int PRIMARY KEY REFERENCES Entity(MobID), Breadability bool, Tamability bool)
+create table HostileMob (MobID int PRIMARY KEY REFERENCES Entity(MobID), Damage int)
+create table LootTable (LootTableID int PRIMARY KEY);
+create table LootTableLine (LootTableLineID int PRIMARY KEY, Quantity int, Weight int);
+create table Item (ItemID int PRIMARY KEY, Name varchar(255), Type varchar(255));
+
+
+relation tables
+
+create table DIMENSION_BEDROCK(DimensionID int, LayerID int, FOREIGN KEY (DimensionID) REFERENCES DIMENSION(DimensionID), FOREIGN KEY (LayerID) REFERENCES BEDROCKLAYER(LayerID));
+create table DIMENSION_BIOME(DimensionID int, BiomeID int, FOREIGN KEY (DimensionID) REFERENCES DIMENSION(DimensionID), FOREIGN KEY (BiomeID) REFERENCES BIOME(BiomeID));
