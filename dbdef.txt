@@ -4,16 +4,29 @@ create table Dimension (DimensionID int PRIMARY KEY, Name varchar(255));
 create table Bedrocklayer (LayerID int PRIMARY KEY, YLevel int, FacingUp bool);
 create table Biome (BiomeID int PRIMARY KEY, Name varchar(255), Description varchar);
 create table Structure (StructureID int PRIMARY KEY, Name varchar(255), Description varchar);
-create table Block (BlockID int PRIMARY KEY, Name varchar(255));
+create table Item (ItemID int PRIMARY KEY, Name varchar(255), Type varchar(255));
+create table Block (BlockID int PRIMARY KEY, Name varchar(255), ItemID int, FOREIGN KEY (ItemID) REFERENCES Item(ItemID));
 create table Entity (MobID int PRIMARY KEY, Name varchar(255), HitboxSize int, HealthBar);
-create table PassiveMob (MobID int PRIMARY KEY REFERENCES Entity(MobID), Breadability bool, Tamability bool)
-create table HostileMob (MobID int PRIMARY KEY REFERENCES Entity(MobID), Damage int)
+create table PassiveMob (MobID int PRIMARY KEY REFERENCES Entity(MobID), Breadability bool, Tamability bool);
+create table HostileMob (MobID int PRIMARY KEY REFERENCES Entity(MobID), Damage int);
 create table LootTable (LootTableID int PRIMARY KEY);
 create table LootTableLine (LootTableLineID int PRIMARY KEY, Quantity int, Weight int);
-create table Item (ItemID int PRIMARY KEY, Name varchar(255), Type varchar(255));
 
 
 relation tables
 
-create table DIMENSION_BEDROCK(DimensionID int, LayerID int, FOREIGN KEY (DimensionID) REFERENCES DIMENSION(DimensionID), FOREIGN KEY (LayerID) REFERENCES BEDROCKLAYER(LayerID));
-create table DIMENSION_BIOME(DimensionID int, BiomeID int, FOREIGN KEY (DimensionID) REFERENCES DIMENSION(DimensionID), FOREIGN KEY (BiomeID) REFERENCES BIOME(BiomeID));
+create table Dimension_Bedrock (DimensionID int, LayerID int, FOREIGN KEY (DimensionID) REFERENCES Dimension(DimensionID), FOREIGN KEY (LayerID) REFERENCES Bedrocklayer(LayerID));
+create table Dimension_Biome (DimensionID int, BiomeID int, FOREIGN KEY (DimensionID) REFERENCES Dimension(DimensionID), FOREIGN KEY (BiomeID) REFERENCES Biome(BiomeID));
+
+create table Biome_Structure (BiomeID int, StructureID int, FOREIGN KEY (BiomeID) REFERENCES Biome(BiomeID), FOREIGN KEY (StructureID) REFERENCES Structure(StructureID));
+create table Biome_Block (BiomeID int, BlockID int, FOREIGN KEY (BiomeID) REFERENCES Biome(BiomeID), FOREIGN KEY (BlockID) REFERENCES Block(BlockID));
+create table Biome_Entity (BiomeID int, MobID int, FOREIGN KEY (BiomeID) REFERENCES Biome(BiomeID), FOREIGN KEY (MobID) REFERENCES Entity(MobID));
+
+create table Structure_LootTable (LootTableID int, StructureID int, FOREIGN KEY (LootTableID) REFERENCES LootTable(LootTableID), FOREIGN KEY (StructureID) REFERENCES Structure(StructureID));
+create table Structure_Block (StructureID int, BlockID int, FOREIGN KEY (StructureID) REFERENCES Structure(StructureID), FOREIGN KEY (BlockID) REFERENCES Block(BlockID));
+create table Structure_Entity (StructureID int, MobID int, FOREIGN KEY (StructureID) REFERENCES Structure(StructureID), FOREIGN KEY (MobID) REFERENCES Entity(MobID));
+
+create table Entity_LootTable (LootTableID int, MobID int, FOREIGN KEY (LootTableID) REFERENCES LootTable(LootTableID), FOREIGN KEY (MobID) REFERENCES Entity(MobID));
+
+create table LootTable_LootTableLine (LootTableID int, LootTableLineID int, FOREIGN KEY (LootTableID) REFERENCES LootTable(LootTableID), FOREIGN KEY (LootTableLineID) REFERENCES LootTableLine(LootTableLineID));
+create table LootTableLine_Item (ItemID int, LootTableLineID int, FOREIGN KEY (ItemID) REFERENCES Item(ItemID), FOREIGN KEY (LootTableLineID) REFERENCES LootTableLine(LootTableLineID));
